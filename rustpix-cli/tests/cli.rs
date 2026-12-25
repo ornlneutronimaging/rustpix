@@ -587,3 +587,32 @@ fn proton_charge_is_rejected_for_other_formats() {
         assert!(!output.exists(), "{name}");
     }
 }
+
+#[test]
+fn sns_output_without_proton_charge_warns_once() {
+    let dir = TempDir::new().unwrap();
+    let input = dir.path().join("run.tpx3");
+    write_sample(&input);
+    for (name, charge, warnings) in [
+        ("out.nxs.h5", None, 1),
+        ("out.nxs.h5", Some("--proton-charge=100"), 0),
+        ("out.h5", None, 0),
+    ] {
+        let output = dir.path().join(name);
+        let mut args = vec!["process", s(&input), s(&input), "-o", s(&output)];
+        args.extend(charge);
+        let result = rustpix(&args);
+        assert!(result.status.success(), "{args:?}: {result:?}");
+        let stderr = String::from_utf8_lossy(&result.stderr);
+        assert_eq!(
+            stderr.matches("proton charge of 0").count(),
+            warnings,
+            "{args:?}: {stderr}"
+        );
+        assert_eq!(
+            stderr.matches("--proton-charge").count(),
+            warnings,
+            "{args:?}: {stderr}"
+        );
+    }
+}

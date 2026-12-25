@@ -9,11 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- `rustpix process --proton-charge <PC>` and the `proton_charge` keyword of
-  `process_tpx3_neutrons` set the proton charge in SNS NeXus output, in
-  picocoulombs, as the total for the output file. Zero, negative and
-  non-finite values are refused, as is the option with any other output
-  format. Without it the file records 0, as before.
+- `rustpix process --proton-charge <PC>` sets the proton charge in SNS NeXus
+  output, in picocoulombs, as the total for the output file. Zero, negative
+  and non-finite values are refused, as is the option with any other output
+  format. Without it the file records 0, as before, and the command prints a
+  warning.
 
 ## [1.4.2] - 2026-11-20
 

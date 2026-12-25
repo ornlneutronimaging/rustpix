@@ -45,7 +45,7 @@ The out-of-core options (`--memory-fraction`, `--memory-budget-bytes`,
 `--out-of-core false`.
 
 With several inputs, `--proton-charge` is the total over all of them. Without
-it, the file records a proton charge of 0.
+it, the file records a proton charge of 0 and the command prints a warning.
 
 The CLI uses the VENUS detector layout. Set `--tdc-frequency` to the run's
 TDC rate, for example `30` for a 30 Hz run; with the wrong rate, TOFs beyond

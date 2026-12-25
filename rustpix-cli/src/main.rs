@@ -498,6 +498,13 @@ fn run_process(
 
     check_paths(input, output, format)?;
 
+    if format == OutputFormat::SnsHdf5 && proton_charge.is_none() {
+        eprintln!(
+            "Warning: the file stores a proton charge of 0; \
+             use --proton-charge to set the measured value in picocoulombs"
+        );
+    }
+
     let (total_hits, total_neutrons) = match format {
         OutputFormat::Csv | OutputFormat::Binary => run_process_flat(
             input,
