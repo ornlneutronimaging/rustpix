@@ -500,6 +500,7 @@ fn read_tpx3_hits(
 /// Process a TPX3 file into a `NeutronBatchStream`, or a `NeutronBatch` with `collect=True`.
 /// Streaming-only kwargs: `out_of_core=True`, `memory_fraction=0.5`, `memory_budget_bytes`,
 /// `parallelism`, `queue_depth`, `async_io`.
+/// SNS output (`output_path="*.nxs.h5"`) kwarg: `proton_charge`, the file's total in picocoulombs.
 #[pyfunction]
 #[pyo3(signature = (path, detector_config=None, clustering_config=None, extraction_config=None, collect=false, **kwargs))]
 fn process_tpx3_neutrons(
@@ -516,7 +517,7 @@ fn process_tpx3_neutrons(
         &[
             ALGORITHM_KWARGS,
             OUT_OF_CORE_KWARGS,
-            &["output_path", "time_ordered"],
+            &["output_path", "time_ordered", "proton_charge"],
         ],
     )?;
     let processing = parse_processing_kwargs(kwargs)?;
@@ -526,6 +527,23 @@ fn process_tpx3_neutrons(
         return Err(PyValueError::new_err(
             "output_path (HDF5 export) requires collect=True",
         ));
+    }
+
+    if let Some(charge) = processing.proton_charge {
+        if !(charge.is_finite() && charge > 0.0) {
+            return Err(PyValueError::new_err(format!(
+                "proton_charge must be a positive number of picocoulombs, got {charge}"
+            )));
+        }
+        let sns_output = processing
+            .output_path
+            .as_deref()
+            .is_some_and(|path| detect_hdf5_format(path) == "sns");
+        if !sns_output {
+            return Err(PyValueError::new_err(
+                "proton_charge requires an SNS output_path (*.nxs.h5)",
+            ));
+        }
     }
 
     let detector = detector_config
@@ -598,6 +616,7 @@ fn process_tpx3_neutrons(
                     &params,
                     output_path,
                     extraction.super_resolution_factor,
+                    processing.proton_charge,
                 )?
             } else {
                 collect_and_write_nexus_neutrons(
@@ -962,6 +981,7 @@ fn detect_hdf5_format(path: &str) -> &'static str {
 
 /// Stream per-pulse events, cluster each pulse, write to SNS HDF5, and collect
 /// all neutrons into a single batch for return to Python.
+#[allow(clippy::too_many_arguments)]
 fn collect_and_write_sns_neutrons(
     stream: TimeOrderedEventStream,
     algo: ClusteringAlgorithm,
@@ -970,6 +990,7 @@ fn collect_and_write_sns_neutrons(
     params: &AlgorithmParams,
     output_path: &str,
     super_resolution_factor: f64,
+    proton_charge: Option<f64>,
 ) -> PyResult<NeutronBatch> {
     let path = std::path::Path::new(output_path);
     let now = iso8601_now();
@@ -979,7 +1000,7 @@ fn collect_and_write_sns_neutrons(
         start_time: now,
         end_time: None,
         duration: None,
-        proton_charge: None,
+        proton_charge,
         title: None,
     };
     let mut options = SnsWriteOptions::venus_defaults(run_meta);
@@ -1181,6 +1202,7 @@ struct ProcessingKwargs {
     selection: AlgorithmSelection,
     time_ordered: bool,
     output_path: Option<String>,
+    proton_charge: Option<f64>,
     out_of_core: OutOfCoreKwargs,
 }
 
@@ -1372,7 +1394,9 @@ fn parse_processing_kwargs(kwargs: Option<&Bound<'_, PyDict>>) -> PyResult<Proce
     let out_of_core = parse_out_of_core_kwargs(kwargs)?;
 
     let mut time_ordered = true;
+    let mut proton_charge = None;
     if let Some(kwargs) = kwargs {
+        proton_charge = extract_kwarg::<Option<f64>>(kwargs, "proton_charge")?.flatten();
         if let Some(value) = extract_kwarg::<bool>(kwargs, "time_ordered")? {
             time_ordered = value;
         }
@@ -1382,6 +1406,7 @@ fn parse_processing_kwargs(kwargs: Option<&Bound<'_, PyDict>>) -> PyResult<Proce
         selection,
         time_ordered,
         output_path,
+        proton_charge,
         out_of_core,
     })
 }

@@ -181,13 +181,17 @@ rustpix.process_tpx3_neutrons(
     "venus_data.tpx3",
     clustering_config=clustering,
     collect=True,
-    output_path="VENUS_12345.nxs.h5"
+    output_path="VENUS_12345.nxs.h5",
+    proton_charge=1.5e12  # total for the file, in picocoulombs
 )
 ```
 
 The format is auto-detected from the file extension:
 - `.h5`, `.hdf5`, `.nxs` → Generic NeXus HDF5
 - `.nxs.h5` → ORNL SNS NXsnsevent HDF5
+
+`proton_charge` is optional and applies only to `.nxs.h5` output. It must be a
+positive, finite number; without it the file records 0.
 
 ## Reading SNS NeXus Files
 

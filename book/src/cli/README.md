@@ -73,6 +73,7 @@ The output format is auto-detected from the file extension, or can be overridden
 | `--format` (`-f`) | All | Auto-detect | Override output format |
 | `--run-number` | `sns-hdf5` | `0` | SNS run number |
 | `--ipts` | `sns-hdf5` | `""` | Experiment identifier (e.g., `IPTS-XXXXX`) |
+| `--proton-charge` | `sns-hdf5` | Not set | Total proton charge of the output file (pC) |
 | `--instrument` | `sns-hdf5` | `venus` | Instrument preset |
 | `--tof-bins` | `tiff` | `200` | Number of TOF bins |
 | `--tof-max` | `tiff` | Auto | Maximum TOF in 25ns ticks |

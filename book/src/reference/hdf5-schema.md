@@ -175,7 +175,7 @@ rustpix also supports export in the ORNL SNS/HFIR `NXsnsevent` schema used by in
     start_time                     (string, ISO 8601)
     end_time                       (string, ISO 8601)
     duration                       (f64, seconds)
-    proton_charge                  (f64, picoCoulombs)
+    proton_charge                  (f64, picoCoulombs; 0 if not given)
     title                          (string, optional)
     total_counts                   (u64)
     total_pulses                   (u64)
