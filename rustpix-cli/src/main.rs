@@ -220,9 +220,13 @@ enum Commands {
         #[arg(long)]
         run_number: Option<u32>,
 
-        /// Experiment identifier for SNS HDF5 (e.g., "IPTS-35004")
+        /// Experiment identifier for SNS HDF5 (e.g., "IPTS-XXXXX")
         #[arg(long)]
         ipts: Option<String>,
+
+        /// Total proton charge of the output file in picocoulombs (SNS HDF5 only)
+        #[arg(long, value_name = "PC", allow_negative_numbers = true)]
+        proton_charge: Option<f64>,
 
         /// Instrument preset for SNS HDF5 export
         #[arg(long, value_enum, default_value = "venus")]
@@ -333,6 +337,7 @@ fn main() -> Result<()> {
             async_io,
             run_number,
             ipts,
+            proton_charge,
             instrument,
             tof_bins,
             tof_max,
@@ -355,6 +360,7 @@ fn main() -> Result<()> {
             async_io,
             run_number,
             ipts.as_deref(),
+            proton_charge,
             instrument,
             tof_bins,
             tof_max,
@@ -414,6 +420,7 @@ fn run_process(
     async_io: Option<bool>,
     run_number: Option<u32>,
     ipts: Option<&str>,
+    proton_charge: Option<f64>,
     instrument: Instrument,
     tof_bins: usize,
     tof_max: Option<u32>,
@@ -451,6 +458,19 @@ fn run_process(
     let params = AlgorithmParams::default();
     let format = format_override.map_or_else(|| detect_output_format(output), OutputFormat::from);
 
+    if let Some(charge) = proton_charge {
+        if !(charge.is_finite() && charge > 0.0) {
+            return Err(CliError::Other(format!(
+                "--proton-charge must be a positive number of picocoulombs, got {charge}"
+            )));
+        }
+        if format != OutputFormat::SnsHdf5 {
+            return Err(CliError::Other(
+                "--proton-charge requires SNS HDF5 output (.nxs.h5 or -f sns-hdf5)".to_string(),
+            ));
+        }
+    }
+
     if verbose {
         eprintln!("Writing output to: {}", output.display());
         eprintln!("Output format: {format:?}");
@@ -477,6 +497,13 @@ fn run_process(
     }
 
     check_paths(input, output, format)?;
+
+    if format == OutputFormat::SnsHdf5 && proton_charge.is_none() {
+        eprintln!(
+            "Warning: the file stores a proton charge of 0; \
+             use --proton-charge to set the measured value in picocoulombs"
+        );
+    }
 
     let (total_hits, total_neutrons) = match format {
         OutputFormat::Csv | OutputFormat::Binary => run_process_flat(
@@ -515,6 +542,7 @@ fn run_process(
             &ooc_config,
             run_number,
             ipts,
+            proton_charge,
             instrument,
             verbose,
             &detector,
@@ -848,6 +876,7 @@ fn run_process_sns_hdf5(
     ooc_config: &OutOfCoreConfig,
     run_number: Option<u32>,
     ipts: Option<&str>,
+    proton_charge: Option<f64>,
     instrument: Instrument,
     verbose: bool,
     detector: &DetectorConfig,
@@ -858,7 +887,7 @@ fn run_process_sns_hdf5(
         start_time: iso8601_now(),
         end_time: None,
         duration: None,
-        proton_charge: None,
+        proton_charge,
         title: None,
     };
 

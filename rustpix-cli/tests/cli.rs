@@ -1,5 +1,6 @@
 //! End-to-end tests that run the `rustpix` binary on synthetic TPX3 files.
 
+use rustpix_io::hdf5_sns::SnsEventReader;
 use std::fs;
 use std::path::Path;
 use std::process::{Command, Output};
@@ -514,5 +515,104 @@ fn non_positive_tdc_frequency_is_rejected() {
             "{freq}: {result:?}"
         );
         assert!(!output.exists(), "{freq}");
+    }
+}
+
+fn stored_proton_charge(path: &Path) -> Option<f64> {
+    SnsEventReader::open(path)
+        .unwrap()
+        .metadata()
+        .proton_charge_pc
+}
+
+#[test]
+fn proton_charge_is_written_to_sns_output() {
+    let dir = TempDir::new().unwrap();
+    let first = dir.path().join("a.tpx3");
+    let second = dir.path().join("b.tpx3");
+    write_sample(&first);
+    write_sample(&second);
+
+    for (name, extra) in [("out.nxs.h5", None), ("out.dat", Some("--format=sns-hdf5"))] {
+        let output = dir.path().join(name);
+        for (charge, stored) in [(Some("--proton-charge=1.5e12"), 1.5e12), (None, 0.0)] {
+            let mut args = vec!["process", s(&first), s(&second), "-o", s(&output)];
+            args.extend(extra);
+            args.extend(charge);
+            let result = rustpix(&args);
+            assert!(result.status.success(), "{args:?}: {result:?}");
+            assert_eq!(stored_proton_charge(&output), Some(stored), "{args:?}");
+        }
+    }
+}
+
+#[test]
+fn invalid_proton_charge_is_rejected() {
+    let dir = TempDir::new().unwrap();
+    let input = dir.path().join("run.tpx3");
+    let output = dir.path().join("out.nxs.h5");
+    write_sample(&input);
+    for charge in ["0", "-1.5", "NaN", "inf", "-inf"] {
+        let arg = format!("--proton-charge={charge}");
+        let result = rustpix(&["process", s(&input), "-o", s(&output), &arg]);
+        assert!(!result.status.success(), "{charge}");
+        assert!(
+            String::from_utf8_lossy(&result.stderr).contains("positive number of picocoulombs"),
+            "{charge}: {result:?}"
+        );
+        assert_eq!(fs::read_dir(dir.path()).unwrap().count(), 1, "{charge}");
+    }
+}
+
+#[test]
+fn proton_charge_is_rejected_for_other_formats() {
+    let dir = TempDir::new().unwrap();
+    let input = dir.path().join("run.tpx3");
+    write_sample(&input);
+    for name in ["out.csv", "out.h5", "out.tif", "out.bin"] {
+        let output = dir.path().join(name);
+        let result = rustpix(&[
+            "process",
+            s(&input),
+            "-o",
+            s(&output),
+            "--proton-charge",
+            "100",
+        ]);
+        assert!(!result.status.success(), "{name}");
+        assert!(
+            String::from_utf8_lossy(&result.stderr).contains("requires SNS HDF5 output"),
+            "{name}: {result:?}"
+        );
+        assert!(!output.exists(), "{name}");
+    }
+}
+
+#[test]
+fn sns_output_without_proton_charge_warns_once() {
+    let dir = TempDir::new().unwrap();
+    let input = dir.path().join("run.tpx3");
+    write_sample(&input);
+    for (name, charge, warnings) in [
+        ("out.nxs.h5", None, 1),
+        ("out.nxs.h5", Some("--proton-charge=100"), 0),
+        ("out.h5", None, 0),
+    ] {
+        let output = dir.path().join(name);
+        let mut args = vec!["process", s(&input), s(&input), "-o", s(&output)];
+        args.extend(charge);
+        let result = rustpix(&args);
+        assert!(result.status.success(), "{args:?}: {result:?}");
+        let stderr = String::from_utf8_lossy(&result.stderr);
+        assert_eq!(
+            stderr.matches("proton charge of 0").count(),
+            warnings,
+            "{args:?}: {stderr}"
+        );
+        assert_eq!(
+            stderr.matches("--proton-charge").count(),
+            warnings,
+            "{args:?}: {stderr}"
+        );
     }
 }

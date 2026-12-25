@@ -33,6 +33,7 @@ rustpix process [OPTIONS] -o <OUTPUT> <INPUT>...
 | `--async-io <BOOL>` | `false` | Enable async I/O pipeline (out-of-core only) |
 | `--run-number <INT>` | `0` | Run number for SNS HDF5 export |
 | `--ipts <STRING>` | `""` | Experiment identifier for SNS HDF5 (e.g., `IPTS-XXXXX`) |
+| `--proton-charge <PC>` | Not set | Total proton charge of the output file in picocoulombs, a positive number; SNS HDF5 output only |
 | `--instrument <NAME>` | `venus` | Instrument preset for SNS HDF5 (`venus`) |
 | `--tof-bins <INT>` | `200` | Number of TOF bins for TIFF output |
 | `--tof-max <INT>` | Auto | Maximum TOF in 25ns ticks for TIFF (auto-detect if omitted); neutrons above it are left out and counted in a warning |
@@ -42,6 +43,9 @@ rustpix process [OPTIONS] -o <OUTPUT> <INPUT>...
 The out-of-core options (`--memory-fraction`, `--memory-budget-bytes`,
 `--parallelism`, `--queue-depth`, `--async-io`) have no effect with
 `--out-of-core false`.
+
+With several inputs, `--proton-charge` is the total over all of them. Without
+it, the file records a proton charge of 0 and the command prints a warning.
 
 The CLI uses the VENUS detector layout. Set `--tdc-frequency` to the run's
 TDC rate, for example `30` for a 30 Hz run; with the wrong rate, TOFs beyond
@@ -74,7 +78,8 @@ rustpix process input.tpx3 -o output.h5
 # ORNL SNS NXsnsevent HDF5 export
 rustpix process input.tpx3 -o output.nxs.h5 \
     --run-number 12345 \
-    --ipts IPTS-XXXXX
+    --ipts IPTS-XXXXX \
+    --proton-charge 1.5e12
 
 # TIFF stack with custom TOF binning
 rustpix process input.tpx3 -o output.tiff \
@@ -182,4 +187,3 @@ Single-thread avg: 12.345s
 Multi-thread avg: 4.567s (threads: 4, async: true)
 Speedup: 2.70x
 ```
-
