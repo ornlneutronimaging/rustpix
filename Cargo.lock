@@ -1893,9 +1893,9 @@ dependencies = [
 
 [[package]]
 name = "hdf5-metno"
-version = "0.12.6"
+version = "0.15.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e51ace340c788fe2d081641ad417d52aba2edcff562f1df5ab4b3571ce3f9e89"
+checksum = "d9da13ac09d8041790cf8942254fb40c5dbb8bf039ac6811f34187ba59e17af7"
 dependencies = [
  "bitflags 2.10.0",
  "cfg-if",
@@ -1922,9 +1922,9 @@ dependencies = [
 
 [[package]]
 name = "hdf5-metno-src"
-version = "0.10.4"
+version = "0.10.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "69c883c565498492954e344c482f8622525e58c7a71100dd9498c4940da82885"
+checksum = "7c34a3c75ea9ea60f737eae2fb9d4966ad7c2f121f82b64df852fde7cdc5cd8d"
 dependencies = [
  "cmake",
  "libz-sys",
@@ -1932,9 +1932,9 @@ dependencies = [
 
 [[package]]
 name = "hdf5-metno-sys"
-version = "0.12.4"
+version = "0.12.8"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "567a57ee34c38263f551f2cf02b95675def6b91d0e321c5e70f8c6d5ef9cee87"
+checksum = "0248f8530bce555b592299c790fd30dca75fda79ee03770c7bbd8e474d558398"
 dependencies = [
  "hdf5-metno-src",
  "libc",
