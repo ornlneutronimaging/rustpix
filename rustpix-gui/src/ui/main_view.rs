@@ -899,14 +899,10 @@ impl RustpixApp {
         let zoom_mode = self.ui_state.hist_zoom_mode;
         let zoom_active = zoom_mode != ZoomMode::None;
         let handle_radius = 3.0;
-        let pre_drag_hit = if !shift_down
+        let pre_drag_hit = !shift_down
             && !zoom_active
             && ctx.input(|i| i.pointer.button_down(egui::PointerButton::Primary))
-        {
-            self.histogram_pre_drag_hit(ctx, handle_radius)
-        } else {
-            false
-        };
+            && self.histogram_pre_drag_hit(ctx, handle_radius);
         let roi_drag_active = self.roi_state.is_dragging() || self.roi_state.is_edit_dragging();
         let roi_drawing_active =
             self.roi_state.draft.is_some() || self.roi_state.polygon_draft.is_some();
@@ -2029,10 +2025,11 @@ impl RustpixApp {
 
     fn spectrum_bin_params(&self, spectrum: Option<&[u64]>, n_bins: usize) -> (usize, f64, f64) {
         // The loaded data's binning, not the live TDC control, which may have changed since.
-        let max_ms = self.active_hyperstack().map_or_else(
-            || 1e3 / self.tdc_frequency,
-            |hs| f64::from(hs.tof_max()) * 25e-6,
-        );
+        let max_ms = self
+            .active_hyperstack()
+            .map_or(1e3 / self.tdc_frequency, |hs| {
+                f64::from(hs.tof_max()) * 25e-6
+            });
         let spec_bins = spectrum.map_or(n_bins, <[u64]>::len);
         let bin_width_ms = if spec_bins > 0 {
             max_ms / usize_to_f64(spec_bins)

@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- `hdf5-metno` is updated to 0.15.5, which fixes RUSTSEC-2026-0719: reading a
+  crafted HDF5 file could overwrite a stack buffer and run arbitrary code. This
+  affected opening SNS NeXus files in the GUI, `read_sns_events` and
+  `sns_file_info` in Python, and the HDF5 readers in `rustpix-io`.
+  - Upgrading: `rustpix_io::Error::Hdf5` now holds the `hdf5-metno` 0.15 error
+    type. A Rust crate that uses the `hdf5` feature of `rustpix-io` with its own
+    `hdf5-metno` 0.12 dependency must move that dependency to 0.15.5.
+  - This breaking change ships in a 1.x release as a security exception to
+    semantic versioning.
+
 ## [1.4.2] - 2026-11-20
 
 ### Added
