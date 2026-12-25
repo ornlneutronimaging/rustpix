@@ -136,7 +136,10 @@ pub struct DetectorConfig {
     /// TDC frequency in Hz (default: 60.0 for SNS).
     pub tdc_frequency_hz: f64,
     /// Has no effect; the one-missed-TDC correction is always applied.
-    #[deprecated(note = "has no effect and will be removed in the next major release")]
+    #[deprecated(
+        since = "1.4.2",
+        note = "has no effect and will be removed in the next major release"
+    )]
     pub enable_missing_tdc_correction: bool,
     /// Chip size X in pixels (default: 256).
     pub chip_size_x: u16,
