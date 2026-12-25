@@ -120,6 +120,13 @@ def test_invalid_proton_charge_is_rejected(tpx3_file, tmp_path, charge):
         )
     assert not output.exists()
 
+    output.write_bytes(b"existing")
+    with pytest.raises(ValueError, match="positive number of picocoulombs"):
+        rustpix.process_tpx3_neutrons(
+            tpx3_file, collect=True, output_path=str(output), proton_charge=charge
+        )
+    assert output.read_bytes() == b"existing"
+
 
 def test_proton_charge_requires_sns_output(tpx3_file, tmp_path):
     output = tmp_path / "out.h5"
