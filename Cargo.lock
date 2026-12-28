@@ -3766,7 +3766,7 @@ dependencies = [
 
 [[package]]
 name = "rustpix-algorithms"
-version = "1.4.2"
+version = "1.4.3"
 dependencies = [
  "approx",
  "rayon",
@@ -3776,7 +3776,7 @@ dependencies = [
 
 [[package]]
 name = "rustpix-cli"
-version = "1.4.2"
+version = "1.4.3"
 dependencies = [
  "clap",
  "hdf5-metno",
@@ -3793,7 +3793,7 @@ dependencies = [
 
 [[package]]
 name = "rustpix-core"
-version = "1.4.2"
+version = "1.4.3"
 dependencies = [
  "approx",
  "serde",
@@ -3802,7 +3802,7 @@ dependencies = [
 
 [[package]]
 name = "rustpix-gui"
-version = "1.4.2"
+version = "1.4.3"
 dependencies = [
  "anyhow",
  "eframe",
@@ -3827,7 +3827,7 @@ dependencies = [
 
 [[package]]
 name = "rustpix-io"
-version = "1.4.2"
+version = "1.4.3"
 dependencies = [
  "hdf5-metno",
  "memmap2",
@@ -3844,7 +3844,7 @@ dependencies = [
 
 [[package]]
 name = "rustpix-python"
-version = "1.4.2"
+version = "1.4.3"
 dependencies = [
  "hdf5-metno",
  "numpy",
@@ -3857,11 +3857,11 @@ dependencies = [
 
 [[package]]
 name = "rustpix-tools"
-version = "1.4.2"
+version = "1.4.3"
 
 [[package]]
 name = "rustpix-tpx"
-version = "1.4.2"
+version = "1.4.3"
 dependencies = [
  "approx",
  "rustpix-core",
